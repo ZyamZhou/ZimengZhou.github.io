@@ -4,7 +4,7 @@
 
 I wanted to control data collection from several TI mmWave radars with one PC and record the raw analog-to-digital converter (ADC) samples from each radar. In the TI setup I use, raw ADC capture requires a DCA1000EVM capture board for each radar. Each board receives samples from its radar over LVDS and streams them to the PC over Ethernet.
 
-The difficulty appeared when I added a second radar. Both capture boards had the same factory IP address. My PC could communicate with either board on its own, but once both were on the same Ethernet network, it could no longer tell which board a capture command was meant for. I could have connected each radar and capture board to a separate PC. I wrote this tutorial to show how I solved the addressing problem and recorded from all the radars on one computer.
+The difficulty appeared when I added a second radar. Both capture boards had the same factory IP address. My PC could communicate with either board on its own, but once both were on the same Ethernet network, it could no longer tell which board a capture command was meant for. It was a small configuration issue, but until I resolved it, I couldn’t use one PC to control the radars and record raw ADC samples from all of them. I wrote this tutorial to share the Ethernet setup that worked for me, in case you run into the same problem.
 
 ## 1. Ethernet Configuration {#ethernet-configuration}
 
