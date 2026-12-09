@@ -3,7 +3,7 @@
 <body><a class="skip" href="#tutorial">Skip to content</a><header><div class="wrap mast"><a class="brand" href="../index.html">Zimeng Zhou</a><nav aria-label="Main navigation"><a href="../index.html#publications">Publications</a><a href="../index.html#research">Research</a><a href="../index.html#education">Education</a><a href="../tutorial.html" aria-current="page">Tutorials</a><a href="../photography.html">Photography</a></nav></div></header>
 <main class="wrap radar-notes" id="tutorial"><article><p class="series-back"><a href="../tutorial.html">← Tutorials</a></p><h1 id="fmcw-radar-tutorial">FMCW Radar Fundamentals</h1>
 <p class="byline"><em>Zimeng Zhou · TI mmWave radar tutorials, Episode 1</em></p>
-<p>I play with TI mmWave radars. I wrote these notes so that a page of equations or a hardware setup question wouldn’t stop someone from trying radar. A dot on the screen has a range and a direction. If the object moves, it also has a radial velocity. All three estimates come from the same recording. What changes is the axis along which we compare samples.</p>
+<p>The basics of frequency-modulated continuous-wave (FMCW) radar are easier to grasp if we follow a single echo. We start with a chirp, a signal whose frequency rises steadily. By the time its echo returns, the transmitted frequency has changed. Mixing the two signals gives us a beat frequency from which we can estimate range. We then compare the echo’s phase across successive chirps to estimate radial velocity, and across receive antennas to estimate the angle of arrival.</p>
 <h2 id="notation">1. Notation</h2>
 <div class="table-scroll"><table>
 <colgroup>

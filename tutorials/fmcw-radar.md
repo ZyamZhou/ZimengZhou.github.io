@@ -2,7 +2,7 @@
 
 *Zimeng Zhou · TI mmWave radar tutorials, Episode 1*
 
-I play with TI mmWave radars. I wrote these notes so that a page of equations or a hardware setup question wouldn’t stop someone from trying radar. A dot on the screen has a range and a direction. If the object moves, it also has a radial velocity. All three estimates come from the same recording. What changes is the axis along which we compare samples.
+The basics of frequency-modulated continuous-wave (FMCW) radar are easier to grasp if we follow a single echo. We start with a chirp, a signal whose frequency rises steadily. By the time its echo returns, the transmitted frequency has changed. Mixing the two signals gives us a beat frequency from which we can estimate range. We then compare the echo’s phase across successive chirps to estimate radial velocity, and across receive antennas to estimate the angle of arrival.
 
 ## 1. Notation
 
