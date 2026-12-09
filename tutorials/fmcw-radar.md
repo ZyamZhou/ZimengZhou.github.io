@@ -2,7 +2,7 @@
 
 *Zimeng Zhou · TI mmWave radar tutorials, Episode 1*
 
-How does a frequency-modulated continuous-wave (FMCW) radar estimate range, radial velocity, and angle from the same recording? We start with a transmitted chirp and its echo. Within a chirp, the beat frequency tells us how far away a reflector is. From one chirp to the next, the change in phase reveals its radial velocity. Across receive antennas, differences in phase reveal the direction of arrival.
+The basics of frequency-modulated continuous-wave (FMCW) radar are easier to grasp if we follow a single echo. We start with a chirp, a signal whose frequency rises steadily. By the time its echo returns, the transmitted frequency has changed. Mixing the two signals gives us a beat frequency from which we can estimate range. We then compare the echo’s phase across successive chirps to estimate radial velocity, and across receive antennas to estimate the angle of arrival.
 
 ## 1. Notation
 
