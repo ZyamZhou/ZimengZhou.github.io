@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="description" content="Episode 2 of Zimeng Zhou’s TI mmWave radar tutorials."><title>Equipment Setup for Multi-Radar Data Collection | Zimeng Zhou</title><link rel="stylesheet" href="../assets/site.css?v=series"></head>
+<body><a class="skip" href="#tutorial">Skip to content</a><header><div class="wrap mast"><a class="brand" href="../index.html">Zimeng Zhou</a><nav aria-label="Main navigation"><a href="../index.html#publications">Publications</a><a href="../index.html#research">Research</a><a href="../index.html#education">Education</a><a href="../tutorial.html" aria-current="page">Tutorials</a><a href="../photography.html">Photography</a></nav></div></header>
+<main class="wrap radar-notes" id="tutorial"><article><p class="series-back"><a href="../tutorial.html">← Tutorials</a></p><h1 id="equipment-setup-for-multi-radar-data-collection">Equipment Setup for Multi-Radar Data Collection</h1>
+<p class="byline"><em>Zimeng Zhou · TI mmWave radar tutorials, Episode 2</em></p>
+<p>I wanted to record raw analog-to-digital converter (ADC) samples from several TI mmWave radars on one PC. In my setup, each radar sends its samples over LVDS to a DCA1000EVM capture board, which forwards them to the PC over Ethernet. The first radar was straightforward to connect. When I added a second one, I ran into an Ethernet problem. If both capture boards have the same factory IP address, how does the PC know which one I mean?</p>
+<h2 id="ethernet-configuration">1. Ethernet Configuration</h2>
+<p>Factory-configured DCA1000EVM boards share the same IP address, <code>192.168.33.180</code>, and the same Ethernet hardware (MAC) address. That works for a direct connection to one board. On a shared Ethernet network, the PC needs a distinct address for each board, and the switch needs a distinct MAC address to deliver packets to the right port.</p>
+<p>The detail that helped me connect the dots was in TI’s capture-card and command-line guides. The command-line interface (CLI) uses one set of addresses to reach the board <strong>now</strong> and a second set to tell it which addresses to use <strong>after a reset</strong>. Those new settings are stored in the board’s nonvolatile memory (EEPROM). Here is how to configure the second board while leaving the first one at its factory settings.</p>
+<h3 id="start-with-one-board-connected">Start with one board connected</h3>
+<p>Disconnect the first capture board from Ethernet while programming the second. Set the PC’s capture interface to the static address <code>192.168.33.30</code> with subnet mask <code>255.255.255.0</code>. With the second board powered off, set SW2.5 to software configuration (toward pin 12) and SW2.6 to load Ethernet settings from EEPROM (toward pin 6). Power it on. A board with blank EEPROM uses the factory settings.</p>
+<p>Make a copy of TI’s supplied CLI configuration file for each board. Call the second copy <code>board-b.json</code>. From the Windows CLI directory, read the FPGA version to confirm that this board responds at its current address.</p>
+<pre class="powershell"><code>.\DCA1000EVM_CLI_Control.exe fpga_version board-b.json</code></pre>
+<h3 id="give-the-second-board-its-own-address">Give the second board its own address</h3>
+<p>The table shows one example on a shared Ethernet switch. Both boards send to the same PC at <code>192.168.33.30</code>. Each board has its own IP address, MAC address and pair of UDP ports. The separate data ports let the receiver distinguish the two ADC streams.</p>
+<div class="table-scroll"><table>
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Setting</th>
+<th>Board A · factory settings</th>
+<th>Board B · example settings</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Board IP address</td>
+<td><code>192.168.33.180</code></td>
+<td><code>192.168.33.183</code></td>
+</tr>
+<tr class="even">
+<td>Board MAC, in TI’s JSON notation</td>
+<td><code>12.34.56.78.90.12</code></td>
+<td><code>02.00.00.00.00.02</code></td>
+</tr>
+<tr class="odd">
+<td>Configuration port</td>
+<td><code>4096</code></td>
+<td><code>4090</code></td>
+</tr>
+<tr class="even">
+<td>ADC data port</td>
+<td><code>4098</code></td>
+<td><code>4092</code></td>
+</tr>
+</tbody>
+</table>
+</div><p>In the <code>DCA1000Config</code> section of <code>board-b.json</code>, use the following values for the two Ethernet blocks. Keep the other settings from your TI configuration file. The <code>ethernetConfig</code> block addresses the board at its current settings so it can receive the write command. The <code>ethernetConfigUpdate</code> block contains the settings to save. In that block, <code>systemIPAddress</code> is the PC interface that will receive the samples.</p>
+<pre class="json"><code>{
+  "ethernetConfig": {
+    "DCA1000IPAddress": "192.168.33.180",
+    "DCA1000ConfigPort": 4096,
+    "DCA1000DataPort": 4098
+  },
+  "ethernetConfigUpdate": {
+    "systemIPAddress": "192.168.33.30",
+    "DCA1000IPAddress": "192.168.33.183",
+    "DCA1000MACAddress": "02.00.00.00.00.02",
+    "DCA1000ConfigPort": 4090,
+    "DCA1000DataPort": 4092
+  }
+}</code></pre>
+<p>Write the new configuration to EEPROM. Once the CLI reports success, press the FPGA reset button (SW7) or power-cycle the board to load the saved settings.</p>
+<pre class="powershell"><code>.\DCA1000EVM_CLI_Control.exe eeprom board-b.json</code></pre>
+<figure class="lesson-figure">
+<img src="figures/dca1000-fpga-reset.jpg" alt="The FPGA reset button (SW7), circled at the lower edge of the DCA1000EVM. Board image adapted from Texas Instruments’ capture-card guide.">
+<figcaption aria-hidden="true">The FPGA reset button (SW7), circled at the lower edge of the DCA1000EVM. Board image adapted from Texas Instruments’ capture-card guide.</figcaption>
+</figure>
+<h3 id="check-that-the-pc-can-reach-both-boards">Check that the PC can reach both boards</h3>
+<p>After the reset, update Board B’s <strong>active</strong> <code>ethernetConfig</code> block to <code>192.168.33.183</code>, configuration port <code>4090</code> and data port <code>4092</code>. Connect both boards to the switch. With Board A’s factory settings in <code>board-a.json</code>, run the version query once for each board.</p>
+<pre class="powershell"><code>.\DCA1000EVM_CLI_Control.exe fpga_version board-a.json
+.\DCA1000EVM_CLI_Control.exe fpga_version board-b.json
+arp -a -N 192.168.33.30</code></pre>
+<p>Both version queries should return a reply. In the ARP table for the capture interface, look for <code>192.168.33.180</code> and <code>192.168.33.183</code> with different physical addresses. If Board B stops responding just after the reset, check its active <code>ethernetConfig</code> first. An EEPROM write can succeed while the CLI is still sending its next command to the old address.</p>
+<h3 id="references">References</h3>
+<ul>
+<li>Texas Instruments, <a href="https://www.ti.com/lit/ug/spruij4a/spruij4a.pdf">DCA1000EVM Data Capture Card User’s Guide</a>, sections 2.6 and 4. These sections identify the switch positions, reset button and factory Ethernet settings.</li>
+<li>Texas Instruments, <a href="https://e2e.ti.com/cfs-file/__key/communityserver-discussions-components-files/1023/TI_5F00_DCA1000EVM_5F00_CLI_5F00_Software_5F00_UserGuide.pdf">DCA1000EVM CLI Software User Guide</a>, “Configure EEPROM” and “Read FPGA version.”</li>
+</ul>
+</article></main>
+<footer><div class="wrap"><span>Zimeng Zhou</span><a href="../index.html">Back to homepage</a></div></footer></body></html>
