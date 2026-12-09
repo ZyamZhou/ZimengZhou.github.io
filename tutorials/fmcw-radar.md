@@ -2,7 +2,7 @@
 
 *Zimeng Zhou · TI mmWave radar tutorials, Episode 1*
 
-I play with TI mmWave radars. I wrote these notes so that a page of equations or a hardware setup question wouldn’t stop someone from trying radar. A dot on the screen has a range and a direction. If the object moves, it also has a radial velocity. All three estimates come from the same recording. What changes is the axis along which we compare samples.
+How does a frequency-modulated continuous-wave (FMCW) radar estimate range, radial velocity, and angle from the same recording? We start with a transmitted chirp and its echo. Within a chirp, the beat frequency tells us how far away a reflector is. From one chirp to the next, the change in phase reveals its radial velocity. Across receive antennas, differences in phase reveal the direction of arrival.
 
 ## 1. Notation
 
@@ -122,11 +122,15 @@ The spatial FFT along this column estimates $\frac{\sin\phi}{2}$ in cycles per e
 
 The angle FFT compares the array measurements with fixed steering directions. Minimum variance distortionless response (MVDR), also called Capon beamforming, asks how small the output power can be if a wave from one chosen direction must pass with unit gain. If a strong signal arrives from that direction, the beamformer must pass it, producing a peak in the angular spectrum.
 
-**Build a spatial snapshot.** Choose one range bin after the range FFT. Let $x_{m,\ell}$ be the complex value measured in that bin on virtual channel $m$ at slow-time index $\ell$. Stacking the $M$ channel values gives one measured snapshot, $\mathbf{x}_\ell=[x_{0,\ell},\ldots,x_{M-1,\ell}]^T$. For a single far-field arrival at angle $\theta_0$, the model is $\mathbf{x}_\ell=\mathbf{a}(\theta_0)s_\ell+\mathbf{n}_\ell$, where $s_\ell$ is the complex signal at the reference element and $\mathbf{n}_\ell$ is the noise vector. The steering vector $\mathbf{a}(\theta)$ predicts the relative phases across the channels for a wave arriving from direction $\theta$. For a horizontal row at zero elevation and the phase convention of (8), its $m$th entry is
+**Build a spatial snapshot.** Choose one range bin after the range FFT. At slow-time index $\ell$, each virtual channel $m$ contributes one measured complex value $x_{m,\ell}$. Stacking the $M$ values gives the snapshot $\mathbf{x}_\ell=[x_{0,\ell},\ldots,x_{M-1,\ell}]^T$.
+
+For a trial angle $\theta$, we can also predict the relative phase at each channel from the antenna positions and wavelength. These predictions form the steering vector $\mathbf{a}(\theta)$, with the first channel as the phase reference, $a_0(\theta)=1$. For a horizontal row at zero elevation, the phase convention of (8) gives the following entry for channel $m$. The second equality uses half-wavelength spacing.
 
 $$
 a_m(\theta)=\exp\!\left(j\,2\pi\frac{m d\sin\theta}{\lambda}\right)=\exp\!\left(j\pi m\sin\theta\right),\qquad m=0,\ldots,M-1. \qquad (12)
 $$
+
+Equation (10) shows why the two vectors look alike. The terms inside its brackets form the steering vector written as a row. The factor in front, $A_tA_r e^{j\Phi}$, supplies the echo’s amplitude and phase at the reference channel. For one arrival from the true direction $\theta_0$, write this complex echo at snapshot $\ell$ as $s_\ell$. The measurement model is then $\mathbf{x}_\ell=s_\ell\mathbf{a}(\theta_0)+\mathbf{n}_\ell$, where $\mathbf{n}_\ell$ is receiver noise. For a single noiseless echo with $s_\ell\ne 0$, dividing every channel by the first gives $\frac{\mathbf{x}_\ell}{x_{0,\ell}}=\mathbf{a}(\theta_0)$. If two echoes from different directions occupy the same range bin, their complex returns add in each channel.
 
 For a planar array, replace $md\sin\theta$ with $\mathbf{r}_m^T\mathbf{u}(\theta,\phi)$. Here $\mathbf{r}_m$ is the virtual element’s position relative to the reference element, and $\mathbf{u}$ points toward the trial direction in that same coordinate frame.
 
