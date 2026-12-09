@@ -122,7 +122,7 @@ The spatial FFT along this column estimates $\frac{\sin\phi}{2}$ in cycles per e
 
 The angle FFT compares the array measurements with fixed steering directions. Minimum variance distortionless response (MVDR), also called Capon beamforming, asks how small the output power can be if a wave from one chosen direction must pass with unit gain. If a strong signal arrives from that direction, the beamformer must pass it, producing a peak in the angular spectrum.
 
-**Build a spatial snapshot.** Fix a range bin. Stack the complex samples from $M$ selected channels into a column $\mathbf{x}_\ell\in\mathbb{C}^M$ at slow-time index $\ell$. For one far-field arrival, $\mathbf{x}_\ell=\mathbf{a}(\theta)s_\ell+\mathbf{n}_\ell$, where $s_\ell$ is the complex return at the reference element and $\mathbf{n}_\ell$ collects other returns and receiver noise. For a horizontal row at zero elevation, with the positive phase convention of (8), the steering vector is
+**Build a spatial snapshot.** Choose one range bin after the range FFT. Let $x_{m,\ell}$ be the complex value measured in that bin on virtual channel $m$ at slow-time index $\ell$. Stacking the $M$ channel values gives one measured snapshot, $\mathbf{x}_\ell=[x_{0,\ell},\ldots,x_{M-1,\ell}]^T$. For a single far-field arrival at angle $\theta_0$, the model is $\mathbf{x}_\ell=\mathbf{a}(\theta_0)s_\ell+\mathbf{n}_\ell$, where $s_\ell$ is the complex signal at the reference element and $\mathbf{n}_\ell$ is the noise vector. The steering vector $\mathbf{a}(\theta)$ predicts the relative phases across the channels for a wave arriving from direction $\theta$. For a horizontal row at zero elevation and the phase convention of (8), its $m$th entry is
 
 $$
 a_m(\theta)=\exp\!\left(j\,2\pi\frac{m d\sin\theta}{\lambda}\right)=\exp\!\left(j\pi m\sin\theta\right),\qquad m=0,\ldots,M-1. \qquad (12)
@@ -130,7 +130,7 @@ $$
 
 For a planar array, replace $md\sin\theta$ with $\mathbf{r}_m^T\mathbf{u}(\theta,\phi)$. Here $\mathbf{r}_m$ is the virtual element’s position relative to the reference element, and $\mathbf{u}$ points toward the trial direction in that same coordinate frame.
 
-**Estimate the spatial covariance.** Gather $L$ snapshots from the same range bin with the same channel ordering. The off-diagonal entries retain the relative phases between channels. With $H$ denoting conjugate transpose, the sample covariance and its diagonally loaded form are
+**Estimate the spatial covariance.** Collect $L$ measured snapshots from the same range bin, keeping the channel order fixed. In (13), each outer product $\mathbf{x}_\ell\mathbf{x}_\ell^H$ uses one of those snapshots. Its entry in row $i$ and column $j$ is $x_{i,\ell}x_{j,\ell}^*$, the product of one channel’s sample and the complex conjugate of the other. Averaging these products gives one spatial covariance estimate for the range bin. The scan in (14) and (15) uses this same matrix for every trial angle and changes the steering vector $\mathbf{a}(\theta)$ with the angle. With $H$ denoting conjugate transpose, the estimate and its diagonally loaded form are
 
 $$
 \mathbf{R}_{\mathrm{s}}=\frac{1}{L}\sum_{\ell=1}^{L}\mathbf{x}_\ell\mathbf{x}_\ell^H,\qquad
@@ -152,32 +152,7 @@ P_{\mathrm{MVDR}}(\theta)=\frac{1}
 {\mathbf{a}^H(\theta)\mathbf{R}_\delta^{-1}\mathbf{a}(\theta)}. \qquad (15)
 $$
 
-Factor $\mathbf{R}_\delta$ once per range bin. For each angle solve $\mathbf{R}_\delta\mathbf{z}=\mathbf{a}(\theta)$, then evaluate $\frac{1}{\operatorname{Re}\{\mathbf{a}^H(\theta)\mathbf{z}\}}$. Peaks give candidate arrival directions at that range. A quick sign check uses a four-element row and a source at $+30^\circ$. Its steering vector is $[1,j,-1,-j]^T$, and its spectrum should peak at $+30^\circ$.
-
-**On a TI board.** Use complex per-antenna range-bin data. Once the board has reduced a measurement to a point in its output cloud, the channel phases needed for this calculation are gone. Check virtual-channel order and phase calibration for the chosen chirp configuration. With time-division multiplexed transmitters, compensate the Doppler phase accumulated by a moving reflector between transmit slots before combining the channels. A stationary reflector at a known angle is a useful first check. [TI’s people-tracking reference design](https://www.ti.com/lit/ug/tidue71d/tidue71d.pdf)
-
-For the TI IWR6843AOP evaluation board, use a demo built for that board and its matching configuration. Once the visualizer is receiving frames, walk towards the board and then step sideways. In the first pass, look for decreasing range. In the second, look for a change in angle. A USB point cloud is enough for this check. For your own angle estimator you need complex per-antenna measurements, which you can obtain from a raw ADC capture with the DCA1000EVM. [TI’s board guide and capture options](https://www.ti.com/tool/IWR6843AOPEVM)
-
-## Try the four-antenna example
-
-A synthetic source at $+30^\circ$ has unit power. Each of the four channels has independent noise of power 0.1. The plotted spectrum is normalized to its peak.
-
-![MVDR scan for the four-element example, with a peak at +30 degrees.](../assets/mvdr-angle-scan.png)
-
-```python
-import numpy as np
-
-angles = np.linspace(-75, 75, 601)
-m = np.arange(4)[:, None]
-A = np.exp(1j * np.pi * m * np.sin(np.deg2rad(angles)))
-a = np.array([1, 1j, -1, -1j])[:, None]
-R = a @ a.conj().T + 0.1 * np.eye(4)
-load = 0.01 * R.trace().real / 4
-Z = np.linalg.solve(R + load * np.eye(4), A)
-power = 1 / (A.conj() * Z).sum(axis=0).real
-power_db = 10 * np.log10(power / power.max())
-print(angles[power.argmax()])  # 30.0 degrees
-```
+Factor $\mathbf{R}_\delta$ once per range bin. For each angle solve $\mathbf{R}_\delta\mathbf{z}=\mathbf{a}(\theta)$, then evaluate $\frac{1}{\operatorname{Re}\{\mathbf{a}^H(\theta)\mathbf{z}\}}$. Peaks give candidate arrival directions at that range.
 
 ## References
 
