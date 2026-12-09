@@ -76,11 +76,11 @@ Take a second FFT, now along $m$, to estimate $\omega$. In hertz, $f_D=\frac{\om
 
 The TI IWR6843AOP has three transmitters and four receivers. Pairing each transmitter with each receiver gives 12 distinct virtual elements. In the orientation shown in Figure 1, the top two rows each have two elements on the right, and the bottom two rows each have four. A distant reflector sends almost the same wave to all the selected elements, but the paths to those elements have slightly different lengths.
 
-![Figure 1. Virtual antenna positions of the TI IWR6843AOP. Each TX–RX pair occupies one position. Adjacent positions are half a wavelength apart.](figures/virtual-array.png)
+![Figure 1. Virtual antenna positions of the TI IWR6843AOP. Each circle represents one TX–RX pair. The spacing d between adjacent elements is half a wavelength.](figures/virtual-array.png)
 
 [TI IWR6843AOP datasheet, Fig. 7-4](https://www.ti.com/lit/ds/symlink/iwr6843aop.pdf#page=37).
 
-![Figure 2. The signal from a reflector at O reaches antenna positions A, B and C along different paths.](figures/phase-difference.png)
+![Figure 2. Paths from reflector O to antennas A, B and C in a right-handed radar coordinate system. The azimuth and elevation angles are marked θ and φ.](figures/phase-difference.png)
 
 **Signal formulation.** Use the first of $M$ selected elements as the phase reference. If $\Phi$ is its common starting phase and $\omega_i$ is element $i$’s additional spatial phase, the array samples form the row vector
 
