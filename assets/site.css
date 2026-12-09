@@ -113,3 +113,20 @@ footer .wrap {display:flex; align-items:center; justify-content:space-between; g
   h2 {font-size:1.4rem}
   article,.entry {break-inside:avoid}
 }
+
+.episode-list {list-style:none; margin:30px 0; padding:0}
+.episode-list li {border-top:1px solid var(--line); padding:22px 0}
+.episode-list h2 {margin:4px 0}
+.episode-list h2 a {text-decoration:none}
+.episode-list h2 a:hover {text-decoration:underline}
+.radar-notes > h1 {font:normal clamp(2.15rem,5vw,3.4rem)/1.08 var(--serif); letter-spacing:-.045em}
+.radar-notes .series-back {margin:0 0 18px; font-size:.92rem}
+.radar-notes .resource-links {font-size:.92rem}
+.radar-notes h3 {margin:22px 0 7px}
+.radar-notes .table-scroll {max-width:100%; overflow-x:auto}
+.radar-notes table {border-collapse:collapse; width:100%; margin:10px 0}
+.radar-notes td,.radar-notes th {text-align:left; border-bottom:1px solid var(--line); padding:6px 12px}
+.radar-notes math[display="block"] {max-width:100%; overflow-x:auto; overflow-y:hidden; padding-block:6px}
+.lesson-figure {margin:22px auto; text-align:center}
+.lesson-figure img {max-width:100%; width:min(100%,510px); height:auto}
+.lesson-figure figcaption {font-size:.91rem; color:var(--sub); margin-top:6px}
