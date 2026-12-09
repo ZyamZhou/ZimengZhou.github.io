@@ -1,10 +1,8 @@
-# FMCW radar tutorial
+# FMCW Radar Fundamentals
 
 *Zimeng Zhou · TI mmWave radar tutorials, Episode 1*
 
 I play with TI mmWave radars. I wrote these notes so that a page of equations or a hardware setup question wouldn’t stop someone from trying radar. A dot on the screen has a range and a direction. If the object moves, it also has a radial velocity. All three estimates come from the same recording. What changes is the axis along which we compare samples.
-
-[Original illustrated PDF](../assets/fmcw-radar-tutorial.pdf)
 
 ## 1. Notation
 
@@ -14,12 +12,12 @@ I play with TI mmWave radars. I wrote these notes so that a page of equations or
 | $T_r$ | Chirp period; the fast-time samples used below fall within the active ramp |
 | $t_f$ | Fast time within a chirp |
 | $t_s$ | Slow time across chirps |
-| $t_d$ | Round-trip delay, $2R(t_s)/c$ |
+| $t_d$ | Round-trip delay, $\frac{2R(t_s)}{c}$ |
 | $A_t$, $A_r$ | Transmitted and received signal amplitudes in the complex signal model |
-| $K$ | Chirp slope, in Hz/s |
+| $K$ | Chirp slope, in $\frac{\mathrm{Hz}}{\mathrm{s}}$ |
 | $f_{\min}$ | Start frequency of the chirp |
 | $T_a$, $T_s$ | Time between ADC samples, and between successive observations from the same transmitter, respectively |
-| $\lambda_{\max}$ | Wavelength at the start frequency, $c/f_{\min}$ |
+| $\lambda_{\max}$ | Wavelength at the start frequency, $\frac{c}{f_{\min}}$ |
 
 ## 2. Signals
 
@@ -44,7 +42,7 @@ y(t_f,t_s)&=s(t_f)\,r^*(t_f,t_s)\\
 \end{aligned} \qquad (3)
 $$
 
-Here $f_b=2K R_0/c$ is the beat frequency, $\theta_0=4\pi R_0/\lambda_{\max}$ is the reference phase, and $\Delta\Phi$ is the phase-noise difference introduced by mixing. The beat tone encodes range; the change in phase across chirps carries information about motion.
+Here $f_b=\frac{2K R_0}{c}$ is the beat frequency, $\theta_0=\frac{4\pi R_0}{\lambda_{\max}}$ is the reference phase, and $\Delta\Phi$ is the phase-noise difference introduced by mixing. The beat tone encodes range; the change in phase across chirps carries information about motion.
 
 ## 3. Range and Doppler estimation
 
@@ -56,7 +54,7 @@ $$
 
 ### 3.1 Range FFT
 
-For a fixed chirp, take an FFT along $n$. A peak at beat frequency $f_b$ gives range $R_0=cf_b/(2K)$. Select that range bin and follow its complex value from chirp to chirp. Up to a constant FFT gain and phase, this sequence has the form
+For a fixed chirp, take an FFT along $n$. A peak at beat frequency $f_b$ gives range $R_0=\frac{cf_b}{2K}$. Select that range bin and follow its complex value from chirp to chirp. Up to a constant FFT gain and phase, this sequence has the form
 
 $$
 y[m]\propto A_t A_r\exp\!\left[j\left(\frac{4\pi}{\lambda_{\max}}x(mT_s)+\theta_0+\Delta\Phi[0,m]\right)\right]. \qquad (5)
@@ -70,7 +68,7 @@ $$
 \omega=\frac{4\pi vT_s}{\lambda_{\max}},\qquad v=\frac{\omega\lambda_{\max}}{4\pi T_s}. \qquad (6)
 $$
 
-Take a second FFT, now along $m$, to estimate $\omega$. In hertz, $f_D=\omega/(2\pi T_s)$ and $v=\lambda_{\max} f_D/2$. The velocity sign follows the mixing convention in (3). With time-division multiplexed transmitters, use the interval between observations by the **same** transmitter.
+Take a second FFT, now along $m$, to estimate $\omega$. In hertz, $f_D=\frac{\omega}{2\pi T_s}$ and $v=\frac{\lambda_{\max} f_D}{2}$. The velocity sign follows the mixing convention in (3). With time-division multiplexed transmitters, use the interval between observations by the **same** transmitter.
 
 ## 4. Angle estimation
 
@@ -88,7 +86,7 @@ $$
 S=A_tA_r e^{j\Phi}\left[1,e^{j\omega_1},\ldots,e^{j\omega_{M-1}}\right]. \qquad (7)
 $$
 
-**Azimuth.** In the horizontal plane, measure $\theta$ from broadside. In Figure 2 the extra path is $AD=AB\sin\theta$. For $AB=d=\lambda/2$, the phase difference between adjacent elements is
+**Azimuth.** In the horizontal plane, measure $\theta$ from broadside. In Figure 2 the extra path is $AD=AB\sin\theta$. For $AB=d=\frac{\lambda}{2}$, the phase difference between adjacent elements is
 
 $$
 \Delta\omega_a=2\pi f_c\Delta t=2\pi f_c\frac{AD}{c}=\pi\sin\theta. \qquad (8)
@@ -100,7 +98,7 @@ $$
 \Delta\omega_e=2\pi f_c\Delta t=2\pi f_c\frac{CE}{c}=\pi\sin\phi. \qquad (9)
 $$
 
-Here $f_c$ denotes the carrier frequency and $\lambda=c/f_c$ for the array model. The one-dimensional examples treat the corresponding principal planes. A joint azimuth/elevation scan uses the full arrival direction and actual element coordinates.
+Here $f_c$ denotes the carrier frequency and $\lambda=\frac{c}{f_c}$ for the array model. The one-dimensional examples treat the corresponding principal planes. A joint azimuth/elevation scan uses the full arrival direction and actual element coordinates.
 
 ### 4.2 Angle FFT
 
@@ -110,7 +108,7 @@ $$
 S_a=A_tA_r e^{j\Phi}\left[1,e^{j\pi\sin\theta},e^{j2\pi\sin\theta},e^{j3\pi\sin\theta}\right]. \qquad (10)
 $$
 
-The $k$th entry has the factor $\exp\!\left[j2\pi(k-1)\sin\theta/2\right]$. The phase progresses along the array just as a complex sinusoid progresses in time. A spatial FFT estimates the frequency $\sin\theta/2$ in cycles per element, from which we can recover the angle.
+The $k$th entry has the factor $\exp\!\left[j2\pi(k-1)\frac{\sin\theta}{2}\right]$. The phase progresses along the array just as a complex sinusoid progresses in time. A spatial FFT estimates the frequency $\frac{\sin\theta}{2}$ in cycles per element, from which we can recover the angle.
 
 **Elevation FFT.** Apply the same idea to the first column of Figure 1, using the vertical element coordinates and phase convention of (9).
 
@@ -118,7 +116,7 @@ $$
 S_e=A_tA_r e^{j\Phi}\left[1,e^{j\pi\sin\phi},e^{j2\pi\sin\phi},e^{j3\pi\sin\phi}\right]. \qquad (11)
 $$
 
-The spatial FFT along this column estimates $\sin\phi/2$ in cycles per element. For either axis, keep the signed frequency bins and the array order consistent when converting the FFT peak to an angle.
+The spatial FFT along this column estimates $\frac{\sin\phi}{2}$ in cycles per element. For either axis, keep the signed frequency bins and the array order consistent when converting the FFT peak to an angle.
 
 ### 4.3 MVDR
 
@@ -127,7 +125,7 @@ The angle FFT compares the array measurements with fixed steering directions. Mi
 **Build a spatial snapshot.** Fix a range bin. Stack the complex samples from $M$ selected channels into a column $\mathbf{x}_\ell\in\mathbb{C}^M$ at slow-time index $\ell$. For one far-field arrival, $\mathbf{x}_\ell=\mathbf{a}(\theta)s_\ell+\mathbf{n}_\ell$, where $s_\ell$ is the complex return at the reference element and $\mathbf{n}_\ell$ collects other returns and receiver noise. For a horizontal row at zero elevation, with the positive phase convention of (8), the steering vector is
 
 $$
-a_m(\theta)=\exp\!\left(j\,2\pi m d\sin\theta/\lambda\right)=\exp\!\left(j\pi m\sin\theta\right),\qquad m=0,\ldots,M-1. \qquad (12)
+a_m(\theta)=\exp\!\left(j\,2\pi\frac{m d\sin\theta}{\lambda}\right)=\exp\!\left(j\pi m\sin\theta\right),\qquad m=0,\ldots,M-1. \qquad (12)
 $$
 
 For a planar array, replace $md\sin\theta$ with $\mathbf{r}_m^T\mathbf{u}(\theta,\phi)$. Here $\mathbf{r}_m$ is the virtual element’s position relative to the reference element, and $\mathbf{u}$ points toward the trial direction in that same coordinate frame.
@@ -139,7 +137,7 @@ $$
 \mathbf{R}_\delta=\mathbf{R}_{\mathrm{s}}+\delta\mathbf{I}_M. \qquad (13)
 $$
 
-Use a short enough interval that the directions and ranges of the dominant returns change little. The sample matrix is singular when $L<M$ and can be poorly conditioned even with more snapshots. For a bin with nonzero power, $\delta=0.01\,\mathrm{tr}(\mathbf{R}_{\mathrm{s}})/M$ is one starting value to test. Larger loads generally reduce the array’s ability to suppress competing arrivals.
+Use a short enough interval that the directions and ranges of the dominant returns change little. The sample matrix is singular when $L<M$ and can be poorly conditioned even with more snapshots. For a bin with nonzero power, $\delta=0.01\,\frac{\mathrm{tr}(\mathbf{R}_{\mathrm{s}})}{M}$ is one starting value to test. Larger loads generally reduce the array’s ability to suppress competing arrivals.
 
 **Scan and read the peaks.** The output at one trial angle is $y_\ell=\mathbf{w}^H\mathbf{x}_\ell$. Minimize $\mathbf{w}^H\mathbf{R}_\delta\mathbf{w}$ subject to $\mathbf{w}^H\mathbf{a}(\theta)=1$. The constraint preserves the amplitude and phase of a wave from that direction. The optimum weights and their minimum output power are
 
@@ -154,7 +152,7 @@ P_{\mathrm{MVDR}}(\theta)=\frac{1}
 {\mathbf{a}^H(\theta)\mathbf{R}_\delta^{-1}\mathbf{a}(\theta)}. \qquad (15)
 $$
 
-Factor $\mathbf{R}_\delta$ once per range bin. For each angle solve $\mathbf{R}_\delta\mathbf{z}=\mathbf{a}(\theta)$, then evaluate $1/\operatorname{Re}\{\mathbf{a}^H(\theta)\mathbf{z}\}$. Peaks give candidate arrival directions at that range. A quick sign check uses a four-element row and a source at $+30^\circ$. Its steering vector is $[1,j,-1,-j]^T$, and its spectrum should peak at $+30^\circ$.
+Factor $\mathbf{R}_\delta$ once per range bin. For each angle solve $\mathbf{R}_\delta\mathbf{z}=\mathbf{a}(\theta)$, then evaluate $\frac{1}{\operatorname{Re}\{\mathbf{a}^H(\theta)\mathbf{z}\}}$. Peaks give candidate arrival directions at that range. A quick sign check uses a four-element row and a source at $+30^\circ$. Its steering vector is $[1,j,-1,-j]^T$, and its spectrum should peak at $+30^\circ$.
 
 **On a TI board.** Use complex per-antenna range-bin data. Once the board has reduced a measurement to a point in its output cloud, the channel phases needed for this calculation are gone. Check virtual-channel order and phase calibration for the chosen chirp configuration. With time-division multiplexed transmitters, compensate the Doppler phase accumulated by a moving reflector between transmit slots before combining the channels. A stationary reflector at a known angle is a useful first check. [TI’s people-tracking reference design](https://www.ti.com/lit/ug/tidue71d/tidue71d.pdf)
 
@@ -181,6 +179,8 @@ power_db = 10 * np.log10(power / power.max())
 print(angles[power.argmax()])  # 30.0 degrees
 ```
 
-## Reference
+## References
 
 J. Capon, “High-resolution frequency-wavenumber spectrum analysis,” *Proceedings of the IEEE*, vol. 57, no. 8, pp. 1408–1418, 1969. [DOI](https://doi.org/10.1109/PROC.1969.7278)
+
+M. Alizadeh, *[Remote vital signs monitoring using a mm-wave FMCW radar](https://uwspace.uwaterloo.ca/items/bb4b0d76-2730-47e5-a8ca-44fe740c2b26)*, master’s thesis, University of Waterloo, 2019.
