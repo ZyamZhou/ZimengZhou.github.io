@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Zimeng Zhou’s hands-on TI mmWave radar tutorial, from the IWR6843AOP’s first point cloud to estimating an angle with MVDR.">
+  <title>From a chirp to an angle | Zimeng Zhou</title>
+  <link rel="stylesheet" href="assets/site.css?v=tutorial">
+</head>
+<body>
+  <a class="skip" href="#tutorial">Skip to content</a>
+  <header><div class="wrap mast">
+    <a class="brand" href="./">Zimeng Zhou</a>
+    <nav aria-label="Main navigation">
+      <a href="./#publications">Publications</a>
+      <a href="./#research">Research</a>
+      <a href="./#education">Education</a>
+      <a href="photography.html">Photography</a>
+      <a href="tutorial.html" aria-current="page">Tutorial</a>
+    </nav>
+  </div></header>
+  <main class="wrap radar-notes" id="tutorial">
+    <article aria-labelledby="tutorial-title">
+      <h1 id="tutorial-title">From a chirp to an angle</h1>
+      <p class="byline">Zimeng Zhou · TI mmWave radar tutorial</p>
+      <p class="lead">I play with TI mmWave radars. If you’re curious about radar, I don’t want a page of equations or a board that won’t talk to your laptop to be the reason you stop. Let’s start with a dot on the screen and work backwards to the measurements that put it there.</p>
+      <p><a class="tutorial-pdf" href="assets/fmcw-radar-tutorial.pdf">Read the illustrated FMCW radar tutorial (PDF)</a></p>
+
+      <h2>First, get a dot on the screen</h2>
+      <p>For the TI IWR6843AOP evaluation board, start with a demo built for that board and its matching configuration file. Follow the demo’s setup guide for the switch positions and serial ports. Once the visualizer is receiving frames, walk towards the board, then step sideways. Look for a group of detections whose range decreases on the first pass and whose angle changes on the second.</p>
+      <p>The USB point-cloud output is enough for this first experiment. To try your own angle estimator later, you’ll need the complex samples from each antenna. The board’s point list already contains estimated positions. One route back to the underlying measurements is a raw ADC capture with the DCA1000EVM. <a href="https://www.ti.com/tool/IWR6843AOPEVM">TI’s board guide and capture options</a></p>
+
+      <h2>Three ways to read one recording</h2>
+      <p>Imagine a person standing still in front of the radar. Their echo returns a little later than the transmitted chirp. Because the chirp sweeps in frequency, mixing it with the echo produces a beat tone. A range FFT measures that tone within a chirp. For chirp slope <i>S</i> and beat frequency <i>f</i><sub>b</sub>, the corresponding range is approximately <i>c f</i><sub>b</sub>/(2<i>S</i>), where <i>c</i> is the speed of light.</p>
+      <p>Now let the person walk towards the board. Follow one range bin across successive chirps from the same transmitter. The phase changes as the person moves, and a Doppler FFT along that sequence estimates radial velocity. For angle, keep the range bin fixed again, but this time compare phases <em>across antennas</em>. The extra distance to each antenna leaves a phase pattern that depends on where the echo came from.</p>
+
+      <h2>What does 30° look like to four antennas?</h2>
+      <p>Consider a horizontal row of four antennas spaced half a wavelength apart, with a distant reflector at the same height. Measure the angle from straight ahead. Using the phase convention in the PDF, adjacent channels differ by π sin(θ) radians. At +30°, that is π/2: each channel is a quarter turn ahead of the last. With the first channel as reference, the expected pattern is <strong>[1, j, −1, −j]</strong>, where <i>j</i> is the imaginary unit.</p>
+      <p>An angle FFT looks for a progression like this one across the row. Minimum variance distortionless response (MVDR), also called Capon beamforming, uses the measured relationships between channels to choose the weights for each trial angle.</p>
+
+      <h2>How to read an MVDR peak</h2>
+      <p>Pick a range bin and stack its complex antenna samples into a column <b>x</b>. Repeat over a short interval and average the matrices <b>x</b><b>x</b><sup>H</sup> to estimate the spatial covariance. The superscript <i>H</i> denotes the conjugate transpose. The off-diagonal entries preserve how the channels vary together. Add a small positive value to the diagonal to stabilize the calculation when there are few snapshots.</p>
+      <p>At each trial angle, choose weights that pass its expected phase pattern with unit gain and minimize the output power. If a strong arrival actually comes from that angle, the weights must let it through. That is why this <em>minimum</em>-power calculation produces a <em>peak</em> at the arrival direction.</p>
+      <figure class="scan">
+        <img src="assets/mvdr-angle-scan.png" width="1100" height="465" alt="Simulated MVDR spectrum with its highest peak at plus 30 degrees.">
+        <figcaption>A synthetic sign check for the four-antenna row. The reflector is at +30°, with unit signal power and independent noise of power 0.1 per channel. The curve is normalized to its peak.</figcaption>
+      </figure>
+      <details class="scan-code"><summary>Reproduce the angle scan in NumPy</summary>
+<pre><code>import numpy as np
+
+angles = np.linspace(-75, 75, 601)
+m = np.arange(4)[:, None]
+A = np.exp(1j * np.pi * m * np.sin(np.deg2rad(angles)))
+a = np.array([1, 1j, -1, -1j])[:, None]
+R = a @ a.conj().T + 0.1 * np.eye(4)
+load = 0.01 * R.trace().real / 4
+Z = np.linalg.solve(R + load * np.eye(4), A)
+power = 1 / (A.conj() * Z).sum(axis=0).real
+power_db = 10 * np.log10(power / power.max())
+print(angles[power.argmax()])  # 30.0 degrees</code></pre></details>
+      <p>For your first bench check, put a stationary reflector at a known angle. If a reflector on the right appears on the left, check the channel order and the sign of the steering phase. On a planar array, use the actual virtual-antenna positions from the board documentation. When different transmitters fire in different time slots, a moving reflector also introduces Doppler phase between those slots.</p>
+      <p class="reading">The full derivation is in Section 4.3 of the PDF. For the original method and an example processing chain, see <a href="https://doi.org/10.1109/PROC.1969.7278">Capon’s paper</a> and <a href="https://www.ti.com/lit/ug/tidue71d/tidue71d.pdf">TI’s people-tracking reference design</a>.</p>
+    </article>
+  </main>
+  <footer><div class="wrap"><span>Zimeng Zhou</span><a href="./">Back to homepage</a></div></footer>
+</body>
+</html>
