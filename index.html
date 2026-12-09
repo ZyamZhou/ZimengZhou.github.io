@@ -1,64 +1,141 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Academic homepage of Zimeng Zhou, an M.A.Sc. candidate in Software Engineering at McMaster University studying millimetre-wave radar sensing.">
-  <title>Zimeng Zhou</title>
-  <style>
-    :root {color-scheme:light; --ink:#202b31; --sub:#46525b; --link:#245976; --rule:#d7dee1; font-family:Georgia,"Times New Roman",serif; color:var(--ink); background:#fff}
-    * {box-sizing:border-box}
-    body {margin:0; border-top:3px solid #335565}
-    main {width:min(890px,calc(100% - 64px)); margin:clamp(42px,7vw,90px) auto 80px}
-    h1,h2,h3,p,figure {margin:0}
-    a,summary {color:var(--link); text-underline-offset:.2em; text-decoration-thickness:1px}
-    a:focus-visible,summary:focus-visible {outline:2px solid var(--link); outline-offset:4px}
-    a:hover,summary:hover {color:#123950}
-    .identity {display:grid; grid-template-columns:164px minmax(0,1fr); gap:clamp(28px,5vw,55px); align-items:center}
-    .headshot {width:164px; aspect-ratio:1; overflow:hidden; border-radius:50%; background:#e6edef}
-    .headshot img {display:block; width:100%; height:100%; object-fit:cover; object-position:50% 49%; transform:scale(1.43)}
-    h1 {font-size:clamp(2.5rem,5.2vw,3.6rem); line-height:1.08; font-weight:400; letter-spacing:-.05em}
-    .pronunciation {font-size:1.02rem; margin-top:4px; font-style:italic; color:var(--sub)}
-    .bio {font-size:1.08rem; line-height:1.7; margin-top:17px}
-    .pubs {margin-top:clamp(34px,5vw,60px); padding-top:23px; border-top:1px solid var(--rule)}
-    h2 {font-size:1.9rem; font-weight:400; margin-bottom:17px; letter-spacing:-.035em}
-    h3 {font-weight:500; font-size:1.38rem; line-height:1.42; letter-spacing:-.018em}
-    .authors {margin-top:7px; line-height:1.6}
-    .venue {color:var(--sub); line-height:1.6}
-    .links {display:flex; align-items:baseline; gap:8px 19px; flex-wrap:wrap; margin-top:10px; font:.9rem/1.6 system-ui,sans-serif}
-    details {margin-top:10px; font:.88rem/1.5 system-ui,sans-serif}
-    summary {cursor:pointer; width:fit-content}
-    pre {font:.82rem/1.5 ui-monospace,Consolas,monospace; white-space:pre-wrap; overflow-wrap:anywhere; background:#f3f6f7; padding:12px 16px; border-left:2px solid #a0b3bd}
-    @media(max-width:600px) {
-      main {width:calc(100% - 38px); margin:30px auto 50px}
-      .identity {grid-template-columns:97px minmax(0,1fr); gap:0 17px; align-items:center}
-      .headshot {width:97px}
-      .identity-copy {display:contents}
-      .identity-name {grid-column:2}
-      .bio {grid-column:1/-1}
-      .bio {margin-top:18px}
-      h1 {font-size:clamp(2rem,7.4vw,2.7rem)}
-      h3 {font-size:1.22rem}
-      .pronunciation {font-size:.93rem}
-    }
-  </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Zimeng Zhou, M.A.Sc. candidate in Software Engineering at McMaster University. Research in distributed radar calibration, signal processing and human motion sensing.">
+<title>Zimeng Zhou | Research &amp; Publications</title>
+<style>
+:root {
+  color-scheme: light;
+  --ink:#202e39; --copy:#35414a; --sub:#56636d; --blue:#205578; --line:#d8e0e4;
+  --serif:Georgia,"Times New Roman",serif;
+  --sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;
+  font-family:var(--sans); color:var(--ink); background:#fdfdfd; line-height:1.55;
+}
+* {box-sizing:border-box}
+body {margin:0}
+.wrap {width:min(1070px,calc(100% - 72px)); margin-inline:auto}
+h1,h2,h3,p,figure {margin:0}
+a, summary {color:var(--blue); text-decoration-thickness:1px; text-underline-offset:3px}
+a:hover,summary:hover {color:#132e41}
+a:focus-visible,summary:focus-visible {outline:2px solid var(--blue); outline-offset:4px}
+.skip {position:absolute; top:-5rem; left:1rem; background:white; padding:8px; z-index:2}
+.skip:focus {top:6px}
+header {border-bottom:1px solid var(--line); background:#fafbfc}
+.mast {display:flex; justify-content:space-between; align-items:center; min-height:60px; gap:20px}
+.mast a {text-decoration:none}
+.mast a:hover {text-decoration:underline}
+.brand {font:1.12rem var(--serif); color:var(--ink)}
+nav {display:flex; gap:25px; font-size:.91rem}
+main {display:grid; grid-template-columns:236px minmax(0,1fr); gap:clamp(42px,6.5vw,91px); padding-block:46px 30px}
+.identity {align-self:start}
+.portrait {width:100%; aspect-ratio:1 / 1; position:relative; overflow:hidden; border-radius:8px; background:#ecf1f3}
+.portrait img {position:absolute; top:50%; left:50%; width:138%; height:138%; object-fit:cover; object-position:50% 53%; transform:translate(-50%,-50%)}
+.identity h1 {font:normal clamp(2.05rem,3.1vw,2.62rem)/1.12 var(--serif); letter-spacing:-.045em; margin-top:17px}
+.hanzi {font:1.28rem/1.55 "Noto Serif CJK SC","Songti SC","SimSun",serif; letter-spacing:.08em; margin:2px 0 8px}
+.pronounce {margin:4px 0 3px; font-size:.86rem; color:var(--sub); line-height:1.45}
+.pronounce em {font-family:var(--serif); font-size:1rem; color:var(--ink)}
+.affiliation {margin:18px 0 14px; font-size:.94rem; color:var(--copy); line-height:1.65}
+.affiliation strong {font-weight:600; color:var(--ink)}
+.contact {display:flex; flex-wrap:wrap; gap:6px 16px; font-size:.9rem}
+.content {min-width:0}
+section {scroll-margin-top:18px}
+.content>section {border-top:1px solid var(--line); padding:25px 0 28px}
+.content>section:first-child {border:0; padding-top:0}
+h2 {font:normal clamp(1.6rem,2.7vw,2.13rem)/1.16 var(--serif); letter-spacing:-.035em; margin-bottom:13px}
+h3 {font:600 1.04rem/1.4 var(--sans); color:var(--ink)}
+p {color:var(--copy)}
+.copy {font-size:1.02rem; line-height:1.72}
+.copy + .copy {margin-top:9px}
+.paper h3 {font:normal 1.3rem/1.35 var(--serif); letter-spacing:-.018em}
+.paper + .paper {margin-top:22px}
+.paper h3 a {color:var(--ink); text-decoration:none}
+.paper h3 a:hover {color:var(--blue); text-decoration:underline}
+.authors {color:var(--ink); font-size:.95rem; margin:7px 0 2px}
+.venue {font-size:.92rem; line-height:1.52}
+.paperlinks {display:flex; gap:7px 19px; flex-wrap:wrap; margin:8px 0 0; align-items:baseline; font-size:.88rem}
+details {margin-top:9px; font-size:.88rem}
+summary {cursor:pointer; width:fit-content}
+pre {background:#f2f5f6; border-left:2px solid #9ab0bd; margin:8px 0 0; padding:12px 14px; font: .8rem/1.55 ui-monospace,Consolas,monospace; white-space:pre-wrap; overflow-wrap:anywhere}
+.entry + .entry {margin-top:16px}
+.entry p {margin-top:4px; font-size:.96rem; line-height:1.6}
+.when {font-size:.88rem; color:var(--sub)}
+.entry .row {display:flex; align-items:baseline; justify-content:space-between; gap:12px; flex-wrap:wrap}
+.teaching-role {margin-bottom:10px; color:var(--sub); font-size:.94rem}
+.courses {margin:0; padding:0; list-style:none; color:var(--copy); font-size:.96rem}
+.courses li {display:grid; grid-template-columns:8.5em 1fr; gap:10px; padding:3px 0}
+.courses strong {font-size:.91rem; font-weight:600}
+.awards-list {margin:0; padding-left:1.15em; font-size:.96rem; color:var(--copy)}
+.awards-list li + li {margin-top:3px}
+footer {border-top:1px solid var(--line)}
+footer .wrap {display:flex; align-items:center; justify-content:space-between; gap:12px; padding-block:17px 23px; color:var(--sub); font-size:.84rem}
+@media(max-width:820px) {
+  .wrap {width:calc(100% - 48px)}
+  main {grid-template-columns:190px minmax(0,1fr); gap:31px; padding-top:32px}
+}
+@media(max-width:620px) {
+  .wrap {width:calc(100% - 36px)}
+  nav {gap:13px; font-size:.83rem}
+  main {display:block; padding-top:24px}
+  .identity {display:grid; grid-template-columns:clamp(95px,27vw,145px) minmax(0,1fr); gap:16px; margin-bottom:25px}
+  .identity h1 {margin-top:0; font-size:1.96rem}
+  .hanzi {margin:1px 0 4px; font-size:1.05rem}
+  .affiliation {margin:8px 0; font-size:.84rem; line-height:1.5}
+  .contact {gap:5px 12px; font-size:.84rem}
+  .pronounce {font-size:.79rem}
+  .mast {min-height:50px}
+  .brand {font-size:.96rem}
+  .content>section:first-child {border-top:1px solid var(--line); padding-top:21px}
+  .content>section {padding:21px 0}
+}
+@media(max-width:370px) {
+  .wrap {width:calc(100% - 26px)}
+  nav {gap:9px; font-size:.77rem}
+  .mast {gap:8px}
+}
+@media print {
+  header,footer,.skip,.paperlinks,details {display:none}
+  .wrap {width:100%}
+  main {grid-template-columns:155px 1fr; gap:26px; padding:0}
+  .content>section {padding:11px 0}
+  h2 {font-size:1.4rem}
+  article,.entry {break-inside:avoid}
+}
+</style>
 </head>
-<body>
-  <main>
-    <header class="identity">
-      <figure class="headshot"><img src="assets/zimeng-zhou.jpg" alt="Zimeng Zhou" width="672" height="896"></figure>
-      <div class="identity-copy">
-        <div class="identity-name"><h1>Zimeng Zhou</h1><p class="pronunciation" aria-label="Approximate pronunciation">(dzuh-mung joe)</p></div>
-        <p class="bio">I am an M.A.Sc. candidate in Software Engineering at McMaster University, supervised by Dr. Rong Zheng. I received my B.Eng. in Electronic Science and Technology from Shandong University in 2023. My research focuses on millimetre-wave radar sensing and the calibration of distributed radar systems.</p>
-      </div>
-    </header>
-    <section class="pubs" aria-labelledby="publications">
-      <h2 id="publications">Publications</h2>
-      <article>
-        <h3>SUPER: Seated Upper Body Pose Estimation using mmWave Radars</h3>
-        <p class="authors">Bo Zhang, <strong>Zimeng Zhou</strong>, Boyu Jiang, and Rong Zheng.</p>
+<body id="top">
+<a class="skip" href="#main">Skip to content</a>
+<header><div class="wrap mast"><a class="brand" href="#top">Zimeng Zhou</a><nav aria-label="Page sections"><a href="#publications">Publications</a><a href="#research">Research</a><a href="#education">Education</a></nav></div></header>
+<main class="wrap" id="main">
+  <aside class="identity" aria-labelledby="name">
+    <div class="portrait"><img src="assets/zimeng-zhou.jpg" width="672" height="896" alt="Portrait of Zimeng Zhou outdoors"></div>
+    <div>
+      <h1 id="name">Zimeng Zhou</h1>
+      <p class="pronounce" aria-label="Approximate pronunciation"><em>(dzuh-mung joe)</em></p>
+      <p class="hanzi" lang="zh-Hans">周紫萌</p>
+      <p class="affiliation"><strong>M.A.Sc. candidate</strong><br>Software Engineering<br>McMaster University</p>
+      <div class="contact"><a href="mailto:zimengzhou2@gmail.com">Email</a><a href="https://www.linkedin.com/in/zimeng-zhou-b40298250/">LinkedIn</a><a href="https://github.com/ZyamZhou">GitHub</a></div>
+    </div>
+  </aside>
+  <div class="content">
+    <section id="research" aria-labelledby="about-title">
+      <h2 id="about-title">Research interests</h2>
+      <p class="copy">I am an M.A.Sc. candidate in Software Engineering at McMaster University, supervised by Dr. Rong Zheng. I received my B.Eng. in Electronic Science and Technology from Shandong University in 2023. I study how millimetre-wave radars placed at different locations can jointly measure human motion indoors.</p>
+      <p class="copy">My thesis focuses on extrinsic calibration. I estimate the rotation and translation that relate one radar’s coordinate system to another. My earlier research examined how sparse radar returns can be used to estimate seated upper-body pose.</p>
+    </section>
+    <section id="publications" aria-labelledby="pub-title">
+      <h2 id="pub-title">Publications</h2>
+      <article class="paper">
+        <h3>Magic Wand: 6DoF Extrinsic Calibration for Distributed Indoor mmWave Radars</h3>
+        <p class="authors"><strong>Zimeng Zhou</strong> and Rong Zheng</p>
+        <p class="venue"><em>Manuscript in preparation.</em></p>
+      </article>
+      <article class="paper">
+        <h3><a href="https://doi.org/10.1109/IoTDI61053.2024.00020">SUPER: Seated Upper Body Pose Estimation using mmWave Radars</a></h3>
+        <p class="authors">Bo Zhang, <strong>Zimeng Zhou</strong>, Boyu Jiang and Rong Zheng</p>
         <p class="venue"><em>2024 IEEE/ACM Ninth International Conference on Internet-of-Things Design and Implementation</em> (IoTDI), pp. 181–191.</p>
-        <div class="links"><a href="https://doi.org/10.1109/IoTDI61053.2024.00020">DOI</a><a href="https://arxiv.org/abs/2407.02455">arXiv</a><a href="https://super-2023-web.github.io/SUPER/">Project page</a></div>
+        <div class="paperlinks"><a href="https://doi.org/10.1109/IoTDI61053.2024.00020">DOI</a><a href="https://arxiv.org/abs/2407.02455">arXiv</a><a href="https://super-2023-web.github.io/SUPER/">Project page</a></div>
         <details><summary>BibTeX</summary><pre>@inproceedings{zhang2024super,
   author    = {Bo Zhang and Zimeng Zhou and Boyu Jiang and Rong Zheng},
   title     = {{SUPER}: Seated Upper Body Pose Estimation using {mmWave} Radars},
@@ -69,6 +146,37 @@
 }</pre></details>
       </article>
     </section>
-  </main>
-</body>
-</html>
+    <section id="education" aria-labelledby="education-title">
+      <h2 id="education-title">Education</h2>
+      <div class="entry"><div class="row"><h3>McMaster University</h3><span class="when">Sept. 2023 – expected Dec. 2026</span></div><p>M.A.Sc. in Software Engineering, thesis stream</p></div>
+      <div class="entry"><div class="row"><h3>Shandong University</h3><span class="when">Sept. 2019 – June 2023</span></div><p>B.Eng. in Electronic Science and Technology</p></div>
+    </section>
+    <section id="experience" aria-labelledby="experience-title">
+      <h2 id="experience-title">Industry experience</h2>
+      <article class="entry">
+        <div class="row"><h3>Radar Algorithm Engineer · NewRadio Technologies</h3><span class="when">Mar. – Aug. 2026</span></div>
+      </article>
+      <article class="entry">
+        <div class="row"><h3>Machine Learning Engineer Intern · JD.com</h3><span class="when">Dec. 2022 – May 2023</span></div>
+      </article>
+    </section>
+    <section id="teaching" aria-labelledby="teaching-title">
+      <h2 id="teaching-title">Teaching</h2>
+      <p class="teaching-role">Teaching Assistant, McMaster University</p>
+      <ul class="courses">
+        <li><strong>COMPSCI 1JC3</strong><span>Introduction to Computational Thinking</span></li>
+        <li><strong>SFWRENG 2DA4</strong><span>Digital Systems and Interfacing</span></li>
+        <li><strong>COMPSCI 4C03</strong><span>Computer Network and Security</span></li>
+      </ul>
+    </section>
+    <section id="awards" aria-labelledby="awards-title">
+      <h2 id="awards-title">Honours &amp; awards</h2>
+      <ul class="awards-list">
+        <li>Mitacs Globalink Fellowship</li>
+        <li>Mitacs Globalink Research Internship</li>
+      </ul>
+    </section>
+  </div>
+</main>
+<footer><div class="wrap"><span>Zimeng Zhou · McMaster University</span><a href="#top">Back to top</a></div></footer>
+</body></html>
