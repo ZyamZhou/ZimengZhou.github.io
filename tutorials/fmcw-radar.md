@@ -2,7 +2,7 @@
 
 *Zimeng Zhou · TI mmWave radar tutorials, Episode 1*
 
-The basics of frequency-modulated continuous-wave (FMCW) radar are easier to grasp if we follow a single echo. We start with a chirp, a signal whose frequency rises steadily. By the time its echo returns, the transmitted frequency has changed. Mixing the two signals gives us a beat frequency from which we can estimate range. We then compare the echo’s phase across successive chirps to estimate radial velocity, and across receive antennas to estimate the angle of arrival.
+I find frequency-modulated continuous-wave (FMCW) radar easier to picture when I follow a single echo. The radar sends out a chirp whose frequency rises steadily. By the time the echo comes back, the radar is already transmitting at a higher frequency. Mixing the two signals gives us a beat frequency we can use to estimate range. That same echo has a little more to tell us. We can estimate radial velocity by comparing its phase from one chirp to the next, and angle of arrival by comparing its phase across receive antennas.
 
 ## 1. Notation
 
@@ -74,9 +74,11 @@ Take a second FFT, now along $m$, to estimate $\omega$. In hertz, $f_D=\frac{\om
 
 ### 4.1 The virtual array and the phase between antennas
 
-The TI IWR6843AOP has three transmitters and four receivers. Their transmitter–receiver pairs sample the virtual planar array in Figure 1. A distant reflector sends almost the same wave to all the selected elements, but the paths to those elements have slightly different lengths.
+The TI IWR6843AOP has three transmitters and four receivers. Pairing each transmitter with each receiver gives 12 distinct virtual elements. In the orientation shown in Figure 1, the top two rows each have two elements on the right, and the bottom two rows each have four. A distant reflector sends almost the same wave to all the selected elements, but the paths to those elements have slightly different lengths.
 
-![Figure 1. The virtual planar array of the TI IWR6843AOP radar.](figures/virtual-array.png)
+![Figure 1. Virtual antenna positions of the TI IWR6843AOP. Each TX–RX pair occupies one position. Adjacent positions are half a wavelength apart.](figures/virtual-array.png)
+
+[TI IWR6843AOP datasheet, Fig. 7-4](https://www.ti.com/lit/ds/symlink/iwr6843aop.pdf#page=37).
 
 ![Figure 2. The signal from a reflector at O reaches antenna positions A, B and C along different paths.](figures/phase-difference.png)
 
@@ -102,7 +104,7 @@ Here $f_c$ denotes the carrier frequency and $\lambda=\frac{c}{f_c}$ for the arr
 
 ### 4.2 Angle FFT
 
-**Azimuth FFT.** Select the horizontal elements in the fourth row of Figure 1, following the element order shown. For four elements at half-wavelength spacing the samples are
+**Azimuth FFT.** Read the four elements in the bottom row of Figure 1 from left to right. For four elements at half-wavelength spacing the samples are
 
 $$
 S_a=A_tA_r e^{j\Phi}\left[1,e^{j\pi\sin\theta},e^{j2\pi\sin\theta},e^{j3\pi\sin\theta}\right]. \qquad (10)
@@ -110,7 +112,7 @@ $$
 
 The $k$th entry has the factor $\exp\!\left[j2\pi(k-1)\frac{\sin\theta}{2}\right]$. The phase progresses along the array just as a complex sinusoid progresses in time. A spatial FFT estimates the frequency $\frac{\sin\theta}{2}$ in cycles per element, from which we can recover the angle.
 
-**Elevation FFT.** Apply the same idea to the first column of Figure 1, using the vertical element coordinates and phase convention of (9).
+**Elevation FFT.** Read the four elements in the rightmost column of Figure 1 from bottom to top, using the phase convention of (9).
 
 $$
 S_e=A_tA_r e^{j\Phi}\left[1,e^{j\pi\sin\phi},e^{j2\pi\sin\phi},e^{j3\pi\sin\phi}\right]. \qquad (11)
