@@ -118,48 +118,6 @@ $$
 
 The spatial FFT along this column estimates $\frac{\sin\phi}{2}$ in cycles per element. For either axis, keep the signed frequency bins and the array order consistent when converting the FFT peak to an angle.
 
-### 4.3 MVDR
-
-The angle FFT compares the array measurements with fixed steering directions. Minimum variance distortionless response (MVDR), also called Capon beamforming, asks how small the output power can be if a wave from one chosen direction must pass with unit gain. If a strong signal arrives from that direction, the beamformer must pass it, producing a peak in the angular spectrum.
-
-**Build a spatial snapshot.** Choose one range bin after the range FFT. At slow-time index $\ell$, each virtual channel $m$ contributes one measured complex value $x_{m,\ell}$. Stacking the $M$ values gives the snapshot $\mathbf{x}_\ell=[x_{0,\ell},\ldots,x_{M-1,\ell}]^T$.
-
-For a trial angle $\theta$, we can also predict the relative phase at each channel from the antenna positions and wavelength. These predictions form the steering vector $\mathbf{a}(\theta)$, with the first channel as the phase reference, $a_0(\theta)=1$. For a horizontal row at zero elevation, the phase convention of (8) gives the following entry for channel $m$. The second equality uses half-wavelength spacing.
-
-$$
-a_m(\theta)=\exp\!\left(j\,2\pi\frac{m d\sin\theta}{\lambda}\right)=\exp\!\left(j\pi m\sin\theta\right),\qquad m=0,\ldots,M-1. \qquad (12)
-$$
-
-Equation (10) shows why the two vectors look alike. The terms inside its brackets form the steering vector written as a row. The factor in front, $A_tA_r e^{j\Phi}$, supplies the echo’s amplitude and phase at the reference channel. For one arrival from the true direction $\theta_0$, write this complex echo at snapshot $\ell$ as $s_\ell$. The measurement model is then $\mathbf{x}_\ell=s_\ell\mathbf{a}(\theta_0)+\mathbf{n}_\ell$, where $\mathbf{n}_\ell$ is receiver noise. For a single noiseless echo with $s_\ell\ne 0$, dividing every channel by the first gives $\frac{\mathbf{x}_\ell}{x_{0,\ell}}=\mathbf{a}(\theta_0)$. If two echoes from different directions occupy the same range bin, their complex returns add in each channel.
-
-For a planar array, replace $md\sin\theta$ with $\mathbf{r}_m^T\mathbf{u}(\theta,\phi)$. Here $\mathbf{r}_m$ is the virtual element’s position relative to the reference element, and $\mathbf{u}$ points toward the trial direction in that same coordinate frame.
-
-**Estimate the spatial covariance.** Collect $L$ measured snapshots from the same range bin, keeping the channel order fixed. In (13), each outer product $\mathbf{x}_\ell\mathbf{x}_\ell^H$ uses one of those snapshots. Its entry in row $i$ and column $j$ is $x_{i,\ell}x_{j,\ell}^*$, the product of one channel’s sample and the complex conjugate of the other. Averaging these products gives one spatial covariance estimate for the range bin. The scan in (14) and (15) uses this same matrix for every trial angle and changes the steering vector $\mathbf{a}(\theta)$ with the angle. With $H$ denoting conjugate transpose, the estimate and its diagonally loaded form are
-
-$$
-\mathbf{R}_{\mathrm{s}}=\frac{1}{L}\sum_{\ell=1}^{L}\mathbf{x}_\ell\mathbf{x}_\ell^H,\qquad
-\mathbf{R}_\delta=\mathbf{R}_{\mathrm{s}}+\delta\mathbf{I}_M. \qquad (13)
-$$
-
-Use a short enough interval that the directions and ranges of the dominant returns change little. The sample matrix is singular when $L<M$ and can be poorly conditioned even with more snapshots. For a bin with nonzero power, $\delta=0.01\,\frac{\mathrm{tr}(\mathbf{R}_{\mathrm{s}})}{M}$ is one starting value to test. Larger loads generally reduce the array’s ability to suppress competing arrivals.
-
-**Scan and read the peaks.** The output at one trial angle is $y_\ell=\mathbf{w}^H\mathbf{x}_\ell$. Minimize $\mathbf{w}^H\mathbf{R}_\delta\mathbf{w}$ subject to $\mathbf{w}^H\mathbf{a}(\theta)=1$. The constraint preserves the amplitude and phase of a wave from that direction. The optimum weights and their minimum output power are
-
-$$
-\mathbf{w}_{\mathrm{MVDR}}(\theta)=
-\frac{\mathbf{R}_\delta^{-1}\mathbf{a}(\theta)}
-{\mathbf{a}^H(\theta)\mathbf{R}_\delta^{-1}\mathbf{a}(\theta)}. \qquad (14)
-$$
-
-$$
-P_{\mathrm{MVDR}}(\theta)=\frac{1}
-{\mathbf{a}^H(\theta)\mathbf{R}_\delta^{-1}\mathbf{a}(\theta)}. \qquad (15)
-$$
-
-Factor $\mathbf{R}_\delta$ once per range bin. For each angle solve $\mathbf{R}_\delta\mathbf{z}=\mathbf{a}(\theta)$, then evaluate $\frac{1}{\operatorname{Re}\{\mathbf{a}^H(\theta)\mathbf{z}\}}$. Peaks give candidate arrival directions at that range.
-
 ## References
-
-J. Capon, “High-resolution frequency-wavenumber spectrum analysis,” *Proceedings of the IEEE*, vol. 57, no. 8, pp. 1408–1418, 1969. [DOI](https://doi.org/10.1109/PROC.1969.7278)
 
 M. Alizadeh, *[Remote vital signs monitoring using a mm-wave FMCW radar](https://uwspace.uwaterloo.ca/items/bb4b0d76-2730-47e5-a8ca-44fe740c2b26)*, master’s thesis, University of Waterloo, 2019.
